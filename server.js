@@ -93343,8 +93343,8 @@ var AXIOS_DEBUG;
 var AI_PROMPT_TEMPLATE_PATH;
 function init() {
   OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  VERSION3 = "0.1.1";
-  BUILD = "2";
+  VERSION3 = "0.1.2";
+  BUILD = "3";
   CORS_ORIGIN = process.env.CORS_ORIGIN;
   IP_API_URL = process.env.IP_API_URL;
   MOCK_CLIENT_IP = process.env.MOCK_CLIENT_IP || void 0;
