@@ -93343,8 +93343,8 @@ var AXIOS_DEBUG;
 var AI_PROMPT_TEMPLATE_PATH;
 function init() {
   OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  VERSION3 = "0.1.2";
-  BUILD = "3";
+  VERSION3 = "0.1.3";
+  BUILD = "4";
   CORS_ORIGIN = process.env.CORS_ORIGIN;
   IP_API_URL = process.env.IP_API_URL;
   MOCK_CLIENT_IP = process.env.MOCK_CLIENT_IP || void 0;
@@ -108786,6 +108786,73 @@ var SearchWorksParams = class {
   }
 };
 
+// src/enums/publisher.enum.ts
+var PublisherEnum = /* @__PURE__ */ ((PublisherEnum3) => {
+  PublisherEnum3["ADELPHI"] = "adelphi";
+  PublisherEnum3["BALDINI_CASTOLDI"] = "baldini_castoldi";
+  PublisherEnum3["BOLLATI_BORINGHIERI"] = "bollati_boringhieri";
+  PublisherEnum3["BOMPIANI"] = "bompiani";
+  PublisherEnum3["E_O"] = "e_o";
+  PublisherEnum3["EINAUDI"] = "einaudi";
+  PublisherEnum3["FAZI"] = "fazi";
+  PublisherEnum3["FELTRINELLI"] = "feltrinelli";
+  PublisherEnum3["GARZANTI"] = "garzanti";
+  PublisherEnum3["GIUNTI"] = "giunti";
+  PublisherEnum3["GUANDA"] = "guanda";
+  PublisherEnum3["IL_MULINO"] = "il_mulino";
+  PublisherEnum3["IL_SAGGIATORE"] = "il_saggiatore";
+  PublisherEnum3["IPERBOREA"] = "iperborea";
+  PublisherEnum3["LA_NAVE_DI_TESEO"] = "la_nave_di_teseo";
+  PublisherEnum3["LATERZA"] = "laterza";
+  PublisherEnum3["LONGANESI"] = "longanesi";
+  PublisherEnum3["MARSILIO"] = "marsilio";
+  PublisherEnum3["MINIMUM_FAX"] = "minimum_fax";
+  PublisherEnum3["MONDADORI"] = "mondadori";
+  PublisherEnum3["NERI_POZZA"] = "neri_pozza";
+  PublisherEnum3["NEWTON_COMPTON"] = "newton_compton";
+  PublisherEnum3["NOTTETEMPO"] = "nottetempo";
+  PublisherEnum3["PIEMME"] = "piemme";
+  PublisherEnum3["RIZZOLI"] = "rizzoli";
+  PublisherEnum3["SALANI"] = "salani";
+  PublisherEnum3["SELLERIO"] = "sellerio";
+  PublisherEnum3["SPERLING_KUPFER"] = "sperling_kupfer";
+  return PublisherEnum3;
+})(PublisherEnum || {});
+var PUBLISHER_PHRASES = {
+  ["adelphi" /* ADELPHI */]: "adelphi",
+  ["baldini_castoldi" /* BALDINI_CASTOLDI */]: "baldini",
+  ["bollati_boringhieri" /* BOLLATI_BORINGHIERI */]: "bollati boringhieri",
+  ["bompiani" /* BOMPIANI */]: "bompiani",
+  // Written 'Edizioni e/o', 'E/O', 'E/ o'…: 'e/o' matches all of them.
+  ["e_o" /* E_O */]: "e/o",
+  ["einaudi" /* EINAUDI */]: "einaudi",
+  ["fazi" /* FAZI */]: "fazi",
+  ["feltrinelli" /* FELTRINELLI */]: "feltrinelli",
+  ["garzanti" /* GARZANTI */]: "garzanti",
+  ["giunti" /* GIUNTI */]: "giunti",
+  ["guanda" /* GUANDA */]: "guanda",
+  ["il_mulino" /* IL_MULINO */]: "il mulino",
+  ["il_saggiatore" /* IL_SAGGIATORE */]: "il saggiatore",
+  ["iperborea" /* IPERBOREA */]: "iperborea",
+  ["la_nave_di_teseo" /* LA_NAVE_DI_TESEO */]: "la nave di teseo",
+  ["laterza" /* LATERZA */]: "laterza",
+  ["longanesi" /* LONGANESI */]: "longanesi",
+  ["marsilio" /* MARSILIO */]: "marsilio",
+  ["minimum_fax" /* MINIMUM_FAX */]: "minimum fax",
+  ["mondadori" /* MONDADORI */]: "mondadori",
+  ["neri_pozza" /* NERI_POZZA */]: "neri pozza",
+  ["newton_compton" /* NEWTON_COMPTON */]: "newton compton",
+  ["nottetempo" /* NOTTETEMPO */]: "nottetempo",
+  ["piemme" /* PIEMME */]: "piemme",
+  ["rizzoli" /* RIZZOLI */]: "rizzoli",
+  ["salani" /* SALANI */]: "salani",
+  ["sellerio" /* SELLERIO */]: "sellerio",
+  ["sperling_kupfer" /* SPERLING_KUPFER */]: "sperling"
+};
+function isPublisher(value) {
+  return Object.values(PublisherEnum).includes(value);
+}
+
 // src/mappers/search-works-query.mapper.ts
 var MIN_FIRST_PUBLISH_YEAR = 1800;
 var MAX_PAGE_COUNT = 1e3;
@@ -108806,7 +108873,15 @@ function toSearchWorksQuery(filters, marcLanguage) {
   const authorIds = toIds(filters.authors, AUTHOR_ID_PATTERN);
   if (authorIds.length > 0) {
     clauses.push(`author_key:(${authorIds.join(" OR ")})`);
-  } else {
+  }
+  const publishers = toPublishers(filters.publishers);
+  if (publishers.length > 0) {
+    const phrases = publishers.map(
+      (publisher) => quote(PUBLISHER_PHRASES[publisher])
+    );
+    clauses.push(`publisher:(${phrases.join(" OR ")})`);
+  }
+  if (authorIds.length === 0 && publishers.length === 0) {
     clauses.push(`readinglog_count:[${MIN_READING_LOG_COUNT} TO *]`);
   }
   const firstPublishYearRange = toRange(
@@ -108852,6 +108927,12 @@ function toGenres2(items) {
     return [];
   }
   return items.map((i) => i?.id).filter(isGenre);
+}
+function toPublishers(items) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  return items.map((i) => i?.id).filter(isPublisher);
 }
 function toIds(items, pattern) {
   if (!Array.isArray(items)) {

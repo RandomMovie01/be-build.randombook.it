@@ -1,4 +1,4 @@
-#### prompt_version_1.0
+#### prompt_version_1.1
 
 **REQUEST_ID:** REQUEST_ID_HERE
 
@@ -83,6 +83,38 @@ enum GenreEnum {
   SelfHelp = 'self_help',
 }
 
+// Italian publishers.
+enum PublisherEnum {
+  Adelphi = 'adelphi',
+  BaldiniCastoldi = 'baldini_castoldi',
+  BollatiBoringhieri = 'bollati_boringhieri',
+  Bompiani = 'bompiani',
+  EO = 'e_o', // Edizioni e/o
+  Einaudi = 'einaudi',
+  Fazi = 'fazi',
+  Feltrinelli = 'feltrinelli',
+  Garzanti = 'garzanti',
+  Giunti = 'giunti',
+  Guanda = 'guanda',
+  IlMulino = 'il_mulino',
+  IlSaggiatore = 'il_saggiatore',
+  Iperborea = 'iperborea',
+  LaNaveDiTeseo = 'la_nave_di_teseo',
+  Laterza = 'laterza',
+  Longanesi = 'longanesi',
+  Marsilio = 'marsilio',
+  MinimumFax = 'minimum_fax',
+  Mondadori = 'mondadori',
+  NeriPozza = 'neri_pozza',
+  NewtonCompton = 'newton_compton',
+  Nottetempo = 'nottetempo',
+  Piemme = 'piemme',
+  Rizzoli = 'rizzoli',
+  Salani = 'salani',
+  Sellerio = 'sellerio',
+  SperlingKupfer = 'sperling_kupfer', // Sperling & Kupfer
+}
+
 interface NamedId<T> {
   id: T;
   name: string;
@@ -93,6 +125,7 @@ export interface BookFilters {
   genresMatchAll: boolean; // If true, the book must have ALL the genres (AND); if false, at least one (OR). Default false.
   excludedGenres: NamedId<string>[]; // Genres the book must NOT have (ids from GenreEnum), e.g. "no horror", "anything but poetry". Never also in genres. Default [].
   authors: NamedId<string>[]; // Authors (ids from search_author); the book is by at least one of them. Default [].
+  publishers: NamedId<string>[]; // Publishers (ids from PublisherEnum); the edition is by one of them. Only when the user names a publisher of the enum. Default [].
   firstPublishYearRange: [number, number]; // Year of the first edition (min: 1800 = "1800 or earlier", max: current year). Default [1800, currentYear].
   pageCountRange: [number, number]; // Number of pages (min: 0, max: 1000 = "1000 or more"). Default [0, 1000].
   subjects: NamedId<string>[]; // Subjects (ids from search_subject). Default [].
@@ -135,6 +168,10 @@ export interface BookFilters {
 
 - When the user rules a genre out ("no horror", "no poetry",
   "anything but a biography"), put it in excludedGenres, not in genres.
+
+- Fill publishers only when the user names one of PublisherEnum ("un
+  Adelphi", "i gialli Sellerio", "something from Einaudi"); never
+  guess a publisher from an author or a genre.
 
 - The length of a book can also be expressed with descriptive terms:
   "short" (up to about 200 pages), "long" (over about 500 pages), "a
