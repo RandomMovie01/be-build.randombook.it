@@ -93343,8 +93343,8 @@ var AXIOS_DEBUG;
 var AI_PROMPT_TEMPLATE_PATH;
 function init() {
   OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  VERSION3 = "0.1.3";
-  BUILD = "4";
+  VERSION3 = "0.1.4";
+  BUILD = "5";
   CORS_ORIGIN = process.env.CORS_ORIGIN;
   IP_API_URL = process.env.IP_API_URL;
   MOCK_CLIENT_IP = process.env.MOCK_CLIENT_IP || void 0;
@@ -108887,15 +108887,17 @@ function toSearchWorksQuery(filters, marcLanguage) {
   const firstPublishYearRange = toRange(
     filters.firstPublishYearRange
   );
+  const currentYear = (/* @__PURE__ */ new Date()).getFullYear();
   if (firstPublishYearRange !== void 0) {
     const from = firstPublishYearRange[0];
     const to = firstPublishYearRange[1];
     const isOpenFrom = from <= MIN_FIRST_PUBLISH_YEAR;
-    const isOpenTo = to >= (/* @__PURE__ */ new Date()).getFullYear();
+    const isOpenTo = to >= currentYear;
     if (!isOpenFrom || !isOpenTo) {
       clauses.push(`first_publish_year:[${isOpenFrom ? "*" : from} TO ${isOpenTo ? "*" : to}]`);
     }
   }
+  clauses.push(`NOT first_publish_year:[${currentYear + 1} TO *]`);
   const pageCountRange = toRange(filters.pageCountRange);
   if (pageCountRange !== void 0) {
     const from = pageCountRange[0];
