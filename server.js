@@ -1573,7 +1573,7 @@ var require_node = __commonJS({
     var tty = require("tty");
     var util4 = require("util");
     exports2 = module2.exports = require_debug();
-    exports2.init = init4;
+    exports2.init = init5;
     exports2.log = log;
     exports2.formatArgs = formatArgs;
     exports2.save = save;
@@ -1676,7 +1676,7 @@ var require_node = __commonJS({
       stream5._isStdio = true;
       return stream5;
     }
-    function init4(debug2) {
+    function init5(debug2) {
       debug2.inspectOpts = {};
       var keys = Object.keys(exports2.inspectOpts);
       for (var i = 0; i < keys.length; i++) {
@@ -18344,17 +18344,17 @@ var require_router = __commonJS({
     var toString3 = Object.prototype.toString;
     var proto = module2.exports = function(options) {
       var opts = options || {};
-      function router6(req, res, next) {
-        router6.handle(req, res, next);
+      function router7(req, res, next) {
+        router7.handle(req, res, next);
       }
-      setPrototypeOf(router6, proto);
-      router6.params = {};
-      router6._params = [];
-      router6.caseSensitive = opts.caseSensitive;
-      router6.mergeParams = opts.mergeParams;
-      router6.strict = opts.strict;
-      router6.stack = [];
-      return router6;
+      setPrototypeOf(router7, proto);
+      router7.params = {};
+      router7._params = [];
+      router7.caseSensitive = opts.caseSensitive;
+      router7.mergeParams = opts.mergeParams;
+      router7.strict = opts.strict;
+      router7.stack = [];
+      return router7;
     };
     proto.param = function param(name, fn) {
       if (typeof name === "function") {
@@ -20946,7 +20946,7 @@ var require_application = __commonJS({
   "node_modules/express/lib/application.js"(exports2, module2) {
     "use strict";
     var finalhandler = require_finalhandler();
-    var Router6 = require_router();
+    var Router7 = require_router();
     var methods = require_methods();
     var middleware = require_init();
     var query = require_query();
@@ -20965,7 +20965,7 @@ var require_application = __commonJS({
     var slice = Array.prototype.slice;
     var app2 = exports2 = module2.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
-    app2.init = function init4() {
+    app2.init = function init5() {
       this.cache = {};
       this.engines = {};
       this.settings = {};
@@ -21011,7 +21011,7 @@ var require_application = __commonJS({
     };
     app2.lazyrouter = function lazyrouter() {
       if (!this._router) {
-        this._router = new Router6({
+        this._router = new Router7({
           caseSensitive: this.enabled("case sensitive routing"),
           strict: this.enabled("strict routing")
         });
@@ -21020,17 +21020,17 @@ var require_application = __commonJS({
       }
     };
     app2.handle = function handle(req, res, callback) {
-      var router6 = this._router;
+      var router7 = this._router;
       var done = callback || finalhandler(req, res, {
         env: this.get("env"),
         onerror: logerror.bind(this)
       });
-      if (!router6) {
+      if (!router7) {
         debug2("no routes defined on app");
         done();
         return;
       }
-      router6.handle(req, res, done);
+      router7.handle(req, res, done);
     };
     app2.use = function use(fn) {
       var offset = 0;
@@ -21050,15 +21050,15 @@ var require_application = __commonJS({
         throw new TypeError("app.use() requires a middleware function");
       }
       this.lazyrouter();
-      var router6 = this._router;
+      var router7 = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router6.use(path4, fn2);
+          return router7.use(path4, fn2);
         }
         debug2(".use app under %s", path4);
         fn2.mountpath = path4;
         fn2.parent = this;
-        router6.use(path4, function mounted_app(req, res, next) {
+        router7.use(path4, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -22875,7 +22875,7 @@ var require_express = __commonJS({
     var mixin = require_merge_descriptors();
     var proto = require_application();
     var Route = require_route();
-    var Router6 = require_router();
+    var Router7 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -22898,7 +22898,7 @@ var require_express = __commonJS({
     exports2.request = req;
     exports2.response = res;
     exports2.Route = Route;
-    exports2.Router = Router6;
+    exports2.Router = Router7;
     exports2.json = bodyParser.json;
     exports2.query = require_query();
     exports2.raw = bodyParser.raw;
@@ -30808,6 +30808,33 @@ var require_constants = __commonJS({
     9007199254740991;
     var MAX_SAFE_COMPONENT_LENGTH = 16;
     var MAX_SAFE_BUILD_LENGTH = MAX_LENGTH - 6;
+    var WHITESPACE_CHARACTERS = [
+      "	",
+      "\n",
+      "\v",
+      "\f",
+      "\r",
+      " ",
+      "\xA0",
+      "\u1680",
+      "\u2000",
+      "\u2001",
+      "\u2002",
+      "\u2003",
+      "\u2004",
+      "\u2005",
+      "\u2006",
+      "\u2007",
+      "\u2008",
+      "\u2009",
+      "\u200A",
+      "\u2028",
+      "\u2029",
+      "\u202F",
+      "\u205F",
+      "\u3000",
+      "\uFEFF"
+    ];
     var RELEASE_TYPES = [
       "major",
       "premajor",
@@ -30822,6 +30849,7 @@ var require_constants = __commonJS({
       MAX_SAFE_COMPONENT_LENGTH,
       MAX_SAFE_BUILD_LENGTH,
       MAX_SAFE_INTEGER,
+      WHITESPACE_CHARACTERS,
       RELEASE_TYPES,
       SEMVER_SPEC_VERSION,
       FLAG_INCLUDE_PRERELEASE: 1,
@@ -30981,6 +31009,18 @@ var require_semver = __commonJS({
     var { safeRe: re, t } = require_re();
     var parseOptions = require_parse_options();
     var { compareIdentifiers } = require_identifiers();
+    var isPrereleaseIdentifier = (prerelease, identifier) => {
+      const identifiers = identifier.split(".");
+      if (identifiers.length > prerelease.length) {
+        return false;
+      }
+      for (let i = 0; i < identifiers.length; i++) {
+        if (compareIdentifiers(prerelease[i], identifiers[i]) !== 0) {
+          return false;
+        }
+      }
+      return true;
+    };
     var SemVer = class _SemVer {
       constructor(version2, options) {
         options = parseOptions(options);
@@ -31227,8 +31267,9 @@ var require_semver = __commonJS({
               if (identifierBase === false) {
                 prerelease = [identifier];
               }
-              if (compareIdentifiers(this.prerelease[0], identifier) === 0) {
-                if (isNaN(this.prerelease[1])) {
+              if (isPrereleaseIdentifier(this.prerelease, identifier)) {
+                const prereleaseBase = this.prerelease[identifier.split(".").length];
+                if (isNaN(prereleaseBase)) {
                   this.prerelease = prerelease;
                 }
               } else {
@@ -31630,6 +31671,47 @@ var require_coerce = __commonJS({
   }
 });
 
+// node_modules/semver/functions/truncate.js
+var require_truncate = __commonJS({
+  "node_modules/semver/functions/truncate.js"(exports2, module2) {
+    "use strict";
+    var parse8 = require_parse2();
+    var constants = require_constants();
+    var SemVer = require_semver();
+    var truncate = (version2, truncation, options) => {
+      if (!constants.RELEASE_TYPES.includes(truncation)) {
+        return null;
+      }
+      const clonedVersion = cloneInputVersion(version2, options);
+      return clonedVersion && doTruncation(clonedVersion, truncation);
+    };
+    var cloneInputVersion = (version2, options) => {
+      const versionStringToParse = version2 instanceof SemVer ? version2.version : version2;
+      return parse8(versionStringToParse, options);
+    };
+    var doTruncation = (version2, truncation) => {
+      if (isPrerelease(truncation)) {
+        return version2.version;
+      }
+      version2.prerelease = [];
+      switch (truncation) {
+        case "major":
+          version2.minor = 0;
+          version2.patch = 0;
+          break;
+        case "minor":
+          version2.patch = 0;
+          break;
+      }
+      return version2.format();
+    };
+    var isPrerelease = (type) => {
+      return type.startsWith("pre");
+    };
+    module2.exports = truncate;
+  }
+});
+
 // node_modules/semver/internal/lrucache.js
 var require_lrucache = __commonJS({
   "node_modules/semver/internal/lrucache.js"(exports2, module2) {
@@ -31665,6 +31747,197 @@ var require_lrucache = __commonJS({
       }
     };
     module2.exports = LRUCache;
+  }
+});
+
+// node_modules/semver/internal/trim-comparator-whitespace.js
+var require_trim_comparator_whitespace = __commonJS({
+  "node_modules/semver/internal/trim-comparator-whitespace.js"(exports2, module2) {
+    "use strict";
+    var {
+      MAX_LENGTH,
+      MAX_SAFE_BUILD_LENGTH,
+      WHITESPACE_CHARACTERS
+    } = require_constants();
+    var whitespace = new Uint8Array(65536);
+    for (const char of WHITESPACE_CHARACTERS) {
+      whitespace[char.charCodeAt(0)] = 1;
+    }
+    var isWhitespace2 = (char) => char !== void 0 && whitespace[char.charCodeAt(0)] === 1;
+    var isVersionPrefix = (char) => char === "v" || char === "=" || isWhitespace2(char);
+    var isDigit = (char) => char !== void 0 && char >= "0" && char <= "9";
+    var isLetter = (char) => char !== void 0 && (char >= "a" && char <= "z" || char >= "A" && char <= "Z");
+    var isIdentifierCharacter = (char) => isDigit(char) || isLetter(char) || char === "-";
+    var isVersionStart = (char) => isDigit(char) || char === "x" || char === "X" || char === "*";
+    var findDigitsEndIndex = (range, start, limit2, digitRuns) => {
+      if (!isDigit(range[start])) {
+        return start;
+      }
+      if (start >= digitRuns.start && start < digitRuns.end) {
+        return Math.min(start + limit2, digitRuns.end);
+      }
+      if (start >= digitRuns.previousStart && start < digitRuns.previousEnd) {
+        return Math.min(start + limit2, digitRuns.previousEnd);
+      }
+      let end = start + 1;
+      while (isDigit(range[end])) {
+        end++;
+      }
+      digitRuns.previousStart = digitRuns.start;
+      digitRuns.previousEnd = digitRuns.end;
+      digitRuns.start = start;
+      digitRuns.end = end;
+      return Math.min(start + limit2, end);
+    };
+    var findVersionNumberEndIndex = (range, start, loose, digitRuns) => {
+      if (!loose && range[start] === "0") {
+        return start + 1;
+      }
+      return findDigitsEndIndex(range, start, loose ? MAX_LENGTH : MAX_LENGTH + 1, digitRuns);
+    };
+    var findPrereleaseIdentifierEndIndex = (range, start, loose, digitRuns) => {
+      const digitsEnd = findDigitsEndIndex(range, start, MAX_LENGTH, digitRuns);
+      if (isLetter(range[digitsEnd]) || range[digitsEnd] === "-") {
+        let end = digitsEnd + 1;
+        const limit2 = end + MAX_SAFE_BUILD_LENGTH;
+        while (end < limit2 && isIdentifierCharacter(range[end])) {
+          end++;
+        }
+        return end;
+      }
+      return findVersionNumberEndIndex(range, start, loose, digitRuns);
+    };
+    var findPrereleaseEndIndex = (range, start, loose, digitRuns) => {
+      const hyphen = range[start] === "-";
+      if (!loose && !hyphen) {
+        return start;
+      }
+      const identifierStart = start + (hyphen ? 1 : 0);
+      let end = findPrereleaseIdentifierEndIndex(range, identifierStart, loose, digitRuns);
+      if (end === identifierStart) {
+        if (!loose || !hyphen) {
+          return start;
+        }
+        end = findPrereleaseIdentifierEndIndex(range, start, loose, digitRuns);
+      }
+      while (range[end] === ".") {
+        const next = findPrereleaseIdentifierEndIndex(range, end + 1, loose, digitRuns);
+        if (next === end + 1) {
+          break;
+        }
+        end = next;
+      }
+      return end;
+    };
+    var findBuildIdentifierEndIndex = (range, start) => {
+      let end = start;
+      while (end - start < MAX_SAFE_BUILD_LENGTH && isIdentifierCharacter(range[end])) {
+        end++;
+      }
+      return end;
+    };
+    var findBuildEndIndex = (range, start) => {
+      if (range[start] !== "+") {
+        return start;
+      }
+      let end = findBuildIdentifierEndIndex(range, start + 1);
+      if (end === start + 1) {
+        return start;
+      }
+      while (range[end] === ".") {
+        const next = findBuildIdentifierEndIndex(range, end + 1);
+        if (next === end + 1) {
+          break;
+        }
+        end = next;
+      }
+      return end;
+    };
+    var findLooseFullVersionEndIndex = (range, start, digitRuns) => {
+      let end = start;
+      for (let component = 0; component < 3; component++) {
+        const next = findVersionNumberEndIndex(range, end, true, digitRuns);
+        if (next === end) {
+          return start;
+        }
+        end = next;
+        if (component < 2) {
+          if (range[end] !== ".") {
+            return start;
+          }
+          end++;
+        }
+      }
+      const prereleaseEnd = findPrereleaseEndIndex(range, end, true, digitRuns);
+      return findBuildEndIndex(range, prereleaseEnd);
+    };
+    var findPartialVersionComponentEndIndex = (range, start, digitRuns) => {
+      if (isDigit(range[start])) {
+        return findVersionNumberEndIndex(range, start, false, digitRuns);
+      }
+      return isVersionStart(range[start]) ? start + 1 : start;
+    };
+    var findPartialVersionEndIndex = (range, start, digitRuns) => {
+      let end = findPartialVersionComponentEndIndex(range, start, digitRuns);
+      for (let component = 0; component < 2; component++) {
+        if (range[end] !== ".") {
+          return end;
+        }
+        const next = findPartialVersionComponentEndIndex(range, end + 1, digitRuns);
+        if (next === end + 1) {
+          return end;
+        }
+        end = next;
+      }
+      const prereleaseEnd = findPrereleaseEndIndex(range, end, false, digitRuns);
+      return findBuildEndIndex(range, prereleaseEnd);
+    };
+    var findVersionEndIndex = (range, start, digitRuns) => {
+      const fullVersionEnd = findLooseFullVersionEndIndex(range, start, digitRuns);
+      return fullVersionEnd !== start ? fullVersionEnd : findPartialVersionEndIndex(range, start, digitRuns);
+    };
+    var findRemovableWhitespaceIndex = (range, matchStart) => {
+      let position = matchStart;
+      if (isWhitespace2(range[position])) {
+        position++;
+      }
+      if (range[position] === "<" || range[position] === ">") {
+        position++;
+      }
+      if (range[position] === "=") {
+        position++;
+      }
+      return isWhitespace2(range[position]) ? position : -1;
+    };
+    var trimComparatorWhitespace = (range) => {
+      let result = "";
+      let copyFrom = 0;
+      let cursor = 0;
+      const digitRuns = { start: -1, end: -1, previousStart: -1, previousEnd: -1 };
+      while (cursor < range.length) {
+        const matchStart = cursor;
+        if (range[cursor] === "<" || range[cursor] === ">") {
+          cursor++;
+        } else if (!isVersionPrefix(range[cursor]) && !isVersionStart(range[cursor])) {
+          cursor++;
+          continue;
+        }
+        while (cursor < range.length && isVersionPrefix(range[cursor])) {
+          cursor++;
+        }
+        if (!isVersionStart(range[cursor])) {
+          continue;
+        }
+        const whitespacePosition = findRemovableWhitespaceIndex(range, matchStart);
+        if (whitespacePosition !== -1) {
+          result += range.slice(copyFrom, whitespacePosition);
+          copyFrom = whitespacePosition + 1;
+        }
+        cursor = findVersionEndIndex(range, cursor, digitRuns);
+      }
+      return result + range.slice(copyFrom);
+    };
+    module2.exports = trimComparatorWhitespace;
   }
 });
 
@@ -31738,6 +32011,7 @@ var require_range2 = __commonJS({
         return this.range;
       }
       parseRange(range) {
+        range = range.replace(BUILDSTRIPRE, "");
         const memoOpts = (this.options.includePrerelease && FLAG_INCLUDE_PRERELEASE) | (this.options.loose && FLAG_LOOSE);
         const memoKey = memoOpts + ":" + range;
         const cached2 = cache2.get(memoKey);
@@ -31748,7 +32022,7 @@ var require_range2 = __commonJS({
         const hr = loose ? re[t.HYPHENRANGELOOSE] : re[t.HYPHENRANGE];
         range = range.replace(hr, hyphenReplace(this.options.includePrerelease));
         debug2("hyphen replace", range);
-        range = range.replace(re[t.COMPARATORTRIM], comparatorTrimReplace);
+        range = trimComparatorWhitespace(range);
         debug2("comparator trim", range);
         range = range.replace(re[t.TILDETRIM], tildeTrimReplace);
         debug2("tilde trim", range);
@@ -31818,14 +32092,16 @@ var require_range2 = __commonJS({
     var Comparator = require_comparator();
     var debug2 = require_debug3();
     var SemVer = require_semver();
+    var trimComparatorWhitespace = require_trim_comparator_whitespace();
     var {
       safeRe: re,
+      src,
       t,
-      comparatorTrimReplace,
       tildeTrimReplace,
       caretTrimReplace
     } = require_re();
     var { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } = require_constants();
+    var BUILDSTRIPRE = new RegExp(src[t.BUILD], "g");
     var isNullSet = (c) => c.value === "<0.0.0-0";
     var isAny = (c) => c.value === "";
     var isSatisfiable = (comparators, options) => {
@@ -31854,20 +32130,22 @@ var require_range2 = __commonJS({
       return comp;
     };
     var isX = (id) => !id || id.toLowerCase() === "x" || id === "*";
+    var invalidXRangeOrder = (M, m, p) => isX(M) && !isX(m) || isX(m) && p && !isX(p);
     var replaceTildes = (comp, options) => {
       return comp.trim().split(/\s+/).map((c) => replaceTilde(c, options)).join(" ");
     };
     var replaceTilde = (comp, options) => {
       const r = options.loose ? re[t.TILDELOOSE] : re[t.TILDE];
+      const z2 = options.includePrerelease ? "-0" : "";
       return comp.replace(r, (_, M, m, p, pr) => {
         debug2("tilde", comp, _, M, m, p, pr);
         let ret;
         if (isX(M)) {
           ret = "";
         } else if (isX(m)) {
-          ret = `>=${M}.0.0 <${+M + 1}.0.0-0`;
+          ret = `>=${M}.0.0${z2} <${+M + 1}.0.0-0`;
         } else if (isX(p)) {
-          ret = `>=${M}.${m}.0 <${M}.${+m + 1}.0-0`;
+          ret = `>=${M}.${m}.0${z2} <${M}.${+m + 1}.0-0`;
         } else if (pr) {
           debug2("replaceTilde pr", pr);
           ret = `>=${M}.${m}.${p}-${pr} <${M}.${+m + 1}.0-0`;
@@ -31913,9 +32191,9 @@ var require_range2 = __commonJS({
           debug2("no pr");
           if (M === "0") {
             if (m === "0") {
-              ret = `>=${M}.${m}.${p}${z2} <${M}.${m}.${+p + 1}-0`;
+              ret = `>=${M}.${m}.${p} <${M}.${m}.${+p + 1}-0`;
             } else {
-              ret = `>=${M}.${m}.${p}${z2} <${M}.${+m + 1}.0-0`;
+              ret = `>=${M}.${m}.${p} <${M}.${+m + 1}.0-0`;
             }
           } else {
             ret = `>=${M}.${m}.${p} <${+M + 1}.0.0-0`;
@@ -31934,6 +32212,9 @@ var require_range2 = __commonJS({
       const r = options.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
       return comp.replace(r, (ret, gtlt, M, m, p, pr) => {
         debug2("xRange", comp, ret, gtlt, M, m, p, pr);
+        if (invalidXRangeOrder(M, m, p)) {
+          return comp;
+        }
         const xM = isX(M);
         const xm = xM || isX(m);
         const xp = xm || isX(p);
@@ -32581,7 +32862,7 @@ var require_subset = __commonJS({
             if (higher === c && higher !== gt) {
               return false;
             }
-          } else if (gt.operator === ">=" && !satisfies(gt.semver, String(c), options)) {
+          } else if (gt.operator === ">=" && !c.test(gt.semver)) {
             return false;
           }
         }
@@ -32596,7 +32877,7 @@ var require_subset = __commonJS({
             if (lower === c && lower !== lt) {
               return false;
             }
-          } else if (lt.operator === "<=" && !satisfies(lt.semver, String(c), options)) {
+          } else if (lt.operator === "<=" && !c.test(lt.semver)) {
             return false;
           }
         }
@@ -32664,6 +32945,7 @@ var require_semver2 = __commonJS({
     var lte = require_lte();
     var cmp = require_cmp();
     var coerce2 = require_coerce();
+    var truncate = require_truncate();
     var Comparator = require_comparator();
     var Range = require_range2();
     var satisfies = require_satisfies();
@@ -32702,6 +32984,7 @@ var require_semver2 = __commonJS({
       lte,
       cmp,
       coerce: coerce2,
+      truncate,
       Comparator,
       Range,
       satisfies,
@@ -41610,7 +41893,7 @@ var init_utils4 = __esm({
 // node_modules/zod/v4/core/core.js
 // @__NO_SIDE_EFFECTS__
 function $constructor(name, initializer3, params) {
-  function init4(inst, def) {
+  function init5(inst, def) {
     if (!inst._zod) {
       Object.defineProperty(inst, "_zod", {
         value: {
@@ -41642,14 +41925,14 @@ function $constructor(name, initializer3, params) {
   function _(def) {
     var _a4;
     const inst = params?.Parent ? new Definition() : this;
-    init4(inst, def);
+    init5(inst, def);
     (_a4 = inst._zod).deferred ?? (_a4.deferred = []);
     for (const fn of inst._zod.deferred) {
       fn();
     }
     return inst;
   }
-  Object.defineProperty(_, "init", { value: init4 });
+  Object.defineProperty(_, "init", { value: init5 });
   Object.defineProperty(_, Symbol.hasInstance, {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
@@ -82944,12 +83227,12 @@ var init_reduced = __esm({
       * Optional extra fields to merge into the generated JSON Schema (e.g., for documentation or constraints).
       */
       jsonSchemaExtra;
-      constructor(valueSchema, init4) {
-        this.reducer = init4.reducer;
-        this.jsonSchemaExtra = init4.jsonSchemaExtra;
+      constructor(valueSchema, init5) {
+        this.reducer = init5.reducer;
+        this.jsonSchemaExtra = init5.jsonSchemaExtra;
         this.valueSchema = valueSchema;
-        this.inputSchema = "inputSchema" in init4 ? init4.inputSchema : valueSchema;
-        this.jsonSchemaExtra = init4.jsonSchemaExtra;
+        this.inputSchema = "inputSchema" in init5 ? init5.inputSchema : valueSchema;
+        this.jsonSchemaExtra = init5.jsonSchemaExtra;
       }
       static isInstance(value) {
         return typeof value === "object" && value !== null && REDUCED_VALUE_SYMBOL in value && value[REDUCED_VALUE_SYMBOL] === true;
@@ -82990,9 +83273,9 @@ var init_untracked = __esm({
       * @param schema - Optional type schema describing the value (e.g. a Zod schema).
       * @param init - Optional options for tracking updates or enabling multiple-writes-per-step.
       */
-      constructor(schema, init4) {
+      constructor(schema, init5) {
         this.schema = schema;
-        this.guard = init4?.guard ?? true;
+        this.guard = init5?.guard ?? true;
       }
       static isInstance(value) {
         return typeof value === "object" && value !== null && UNTRACKED_VALUE_SYMBOL in value;
@@ -83627,33 +83910,33 @@ var init_state2 = __esm({
       _writer;
       constructor(stateOrInit, options) {
         super();
-        const init4 = this._normalizeToStateGraphInit(stateOrInit, options);
-        const stateSchema4 = init4.state ?? init4.stateSchema ?? init4.input;
+        const init5 = this._normalizeToStateGraphInit(stateOrInit, options);
+        const stateSchema4 = init5.state ?? init5.stateSchema ?? init5.input;
         if (!stateSchema4) throw new StateGraphInputError();
         const stateChannelDef = this._getChannelsFromSchema(stateSchema4);
         this._schemaDefinition = stateChannelDef;
         if (StateSchema.isInstance(stateSchema4)) this._schemaRuntimeDefinition = stateSchema4;
         else if (isInteropZodObject(stateSchema4)) this._schemaRuntimeDefinition = stateSchema4;
-        if (init4.input) if (StateSchema.isInstance(init4.input)) this._inputRuntimeDefinition = init4.input;
-        else if (isInteropZodObject(init4.input)) this._inputRuntimeDefinition = init4.input;
+        if (init5.input) if (StateSchema.isInstance(init5.input)) this._inputRuntimeDefinition = init5.input;
+        else if (isInteropZodObject(init5.input)) this._inputRuntimeDefinition = init5.input;
         else this._inputRuntimeDefinition = PartialStateSchema;
         else this._inputRuntimeDefinition = PartialStateSchema;
-        if (init4.output) if (StateSchema.isInstance(init4.output)) this._outputRuntimeDefinition = init4.output;
-        else if (isInteropZodObject(init4.output)) this._outputRuntimeDefinition = init4.output;
+        if (init5.output) if (StateSchema.isInstance(init5.output)) this._outputRuntimeDefinition = init5.output;
+        else if (isInteropZodObject(init5.output)) this._outputRuntimeDefinition = init5.output;
         else this._outputRuntimeDefinition = this._schemaRuntimeDefinition;
         else this._outputRuntimeDefinition = this._schemaRuntimeDefinition;
-        const inputChannelDef = init4.input ? this._getChannelsFromSchema(init4.input) : stateChannelDef;
-        const outputChannelDef = init4.output ? this._getChannelsFromSchema(init4.output) : stateChannelDef;
+        const inputChannelDef = init5.input ? this._getChannelsFromSchema(init5.input) : stateChannelDef;
+        const outputChannelDef = init5.output ? this._getChannelsFromSchema(init5.output) : stateChannelDef;
         this._inputDefinition = inputChannelDef;
         this._outputDefinition = outputChannelDef;
         this._addSchema(this._schemaDefinition);
         this._addSchema(this._inputDefinition);
         this._addSchema(this._outputDefinition);
-        if (init4.context) {
-          if (isInteropZodObject(init4.context)) this._configRuntimeSchema = init4.context;
+        if (init5.context) {
+          if (isInteropZodObject(init5.context)) this._configRuntimeSchema = init5.context;
         }
-        this._interrupt = init4.interrupt;
-        this._writer = init4.writer;
+        this._interrupt = init5.interrupt;
+        this._writer = init5.writer;
       }
       /**
       * Normalize all constructor input patterns to a unified StateGraphInit object.
@@ -89174,7 +89457,7 @@ var require_cjs = __commonJS({
 // src/server.ts
 var import_node_assert = __toESM(require("node:assert"));
 var import_dotenv = __toESM(require_main());
-var import_express6 = __toESM(require_express2());
+var import_express7 = __toESM(require_express2());
 
 // node_modules/axios/lib/helpers/bind.js
 function bind(fn, thisArg) {
@@ -93343,8 +93626,8 @@ var AXIOS_DEBUG;
 var AI_PROMPT_TEMPLATE_PATH;
 function init() {
   OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  VERSION3 = "0.1.4";
-  BUILD = "5";
+  VERSION3 = "0.1.5";
+  BUILD = "6";
   CORS_ORIGIN = process.env.CORS_ORIGIN;
   IP_API_URL = process.env.IP_API_URL;
   MOCK_CLIENT_IP = process.env.MOCK_CLIENT_IP || void 0;
@@ -100190,8 +100473,8 @@ var OpenAI = class {
     const request = this.makeRequest(options, null, void 0);
     return new PagePromise(this, request, Page2);
   }
-  async fetchWithTimeout(url3, init4, ms, controller) {
-    const { signal, method, ...options } = init4 || {};
+  async fetchWithTimeout(url3, init5, ms, controller) {
+    const { signal, method, ...options } = init5 || {};
     const abort = this._makeAbort(controller);
     if (signal)
       signal.addEventListener("abort", abort, { once: true });
@@ -108067,7 +108350,10 @@ var SearchWorksResponse = class {
 
 // src/clients/open-library/open-library.client.ts
 var API_URL = "https://openlibrary.org";
+var COVERS_URL = "https://covers.openlibrary.org";
 var TIMEOUT_MS = 15e3;
+var COVER_TIMEOUT_MS = 2e4;
+var MAX_COVER_BYTES = 20 * 1024 * 1024;
 async function searchWorks(params) {
   return new SearchWorksResponse(await get("/search.json", params.toOpenLibraryParams()));
 }
@@ -108092,6 +108378,21 @@ async function getWork(workId) {
 }
 async function getEdition(editionId) {
   return new OpenLibraryRecord(await get(`/books/${editionId}.json`));
+}
+async function getCover(coverId) {
+  const response = await axios_default.get(
+    `${COVERS_URL}/b/id/${coverId}.jpg`,
+    {
+      // Without it a missing cover is a 1×1 placeholder instead of a 404.
+      params: { default: false },
+      responseType: "arraybuffer",
+      timeout: COVER_TIMEOUT_MS,
+      maxContentLength: MAX_COVER_BYTES,
+      headers: { "User-Agent": getUserAgent() },
+      validateStatus: (status) => status === 200 || status === 404
+    }
+  );
+  return response.status === 404 ? void 0 : Buffer.from(response.data);
 }
 async function get(path4, params = {}) {
   const response = await axios_default.get(`${API_URL}${path4}`, {
@@ -108298,6 +108599,7 @@ function isGenre(value) {
 // src/utils/open-library-id.utils.ts
 var BOOK_ID_PATTERN = /^OL\d+W$/;
 var AUTHOR_ID_PATTERN = /^OL\d+A$/;
+var COVER_ID_PATTERN = /^[1-9]\d{0,11}$/;
 function toOpenLibraryId(key) {
   return key.substring(key.lastIndexOf("/") + 1);
 }
@@ -108323,7 +108625,7 @@ function toBookDto(work, description, whereToFind) {
       })
     ),
     description,
-    coverId: edition?.coverI ?? work.coverI,
+    coverId: toCoverId(work),
     firstPublishYear: work.firstPublishYear,
     pageCount: work.numberOfPagesMedian,
     genres: toGenres(work.subject).map(
@@ -108334,6 +108636,9 @@ function toBookDto(work, description, whereToFind) {
     edition: edition !== void 0 ? toEditionDto(edition) : void 0,
     whereToFind
   });
+}
+function toCoverId(work) {
+  return work.edition?.coverI ?? work.coverI;
 }
 function toEditionDto(edition) {
   return new EditionDto({
@@ -108493,6 +108798,12 @@ function init3() {
     model: new ChatOpenAI({ model: "gpt-5.4", apiKey: OPENAI_API_KEY }),
     tools: [searchAuthorTool, searchSubjectTool]
   });
+}
+
+// src/configs/sharp.config.ts
+var import_sharp = __toESM(require("sharp"));
+function init4() {
+  import_sharp.default.cache(false);
 }
 
 // src/errors/validation.error.ts
@@ -108959,6 +109270,8 @@ var TtlCache = class {
     this.ttlMs = ttlMs;
     this.maxSize = maxSize;
     this.entries = /* @__PURE__ */ new Map();
+    /** Loads in progress: whoever asks for the same key meanwhile waits for the same load. */
+    this.loading = /* @__PURE__ */ new Map();
   }
   get(key) {
     const entry = this.entries.get(key);
@@ -108982,18 +109295,58 @@ var TtlCache = class {
     }
   }
   /**
-   * The cached value, or the loaded one (cached only if the load succeeds).
+   * The cached value, or the loaded one (cached only if the load succeeds). Concurrent calls for
+   * the same key share one load, and its error: e.g. the hi-res cover preloaded at the roll and the
+   * FE asking for it before the preload ends.
    */
   async getOrLoad(key, load2) {
     const cached2 = this.get(key);
     if (cached2 !== void 0) {
       return cached2;
     }
-    const value = await load2();
-    this.set(key, value);
-    return value;
+    const inProgress = this.loading.get(key);
+    if (inProgress !== void 0) {
+      return inProgress;
+    }
+    const loaded = load2().then((value) => {
+      this.set(key, value);
+      return value;
+    }).finally(() => {
+      if (this.loading.get(key) === loaded) {
+        this.loading.delete(key);
+      }
+    });
+    this.loading.set(key, loaded);
+    return loaded;
   }
 };
+
+// src/services/cover.service.ts
+var import_sharp2 = __toESM(require("sharp"));
+var HI_RES_COVER_MAX_SIDE = 1400;
+var HI_RES_COVER_WEBP_QUALITY = 80;
+var hiResCoverCache = new TtlCache(24 * 60 * 60 * 1e3, 200);
+async function getHiResCover(coverId) {
+  return hiResCoverCache.getOrLoad(String(coverId), async () => {
+    const original = await getCover(coverId);
+    if (original === void 0) {
+      throw new NotFoundError2(`Cover ${coverId} not found`);
+    }
+    return (0, import_sharp2.default)(original).resize({
+      width: HI_RES_COVER_MAX_SIDE,
+      height: HI_RES_COVER_MAX_SIDE,
+      fit: "inside",
+      withoutEnlargement: true
+    }).webp({ quality: HI_RES_COVER_WEBP_QUALITY }).toBuffer();
+  });
+}
+function preloadHiResCover(coverId) {
+  getHiResCover(coverId).catch((error48) => {
+    if (DEBUG) {
+      console.log(`[DEBUG] Hi-res cover ${coverId} not preloaded:`, String(error48));
+    }
+  });
+}
 
 // src/services/where-to-find.service.ts
 var AMAZON_DOMAINS = {
@@ -109168,6 +109521,10 @@ async function searchBook(query, locale) {
   return (await searchWorks(params)).docs[0];
 }
 async function toBook(work, locale) {
+  const coverId = toCoverId(work);
+  if (coverId !== void 0) {
+    preloadHiResCover(coverId);
+  }
   const editionId = work.edition !== void 0 ? toOpenLibraryId(work.edition.key) : void 0;
   const [editionDescription, workDescription] = await Promise.all([
     editionId !== void 0 ? getDescription(editionId, getEdition) : void 0,
@@ -109237,16 +109594,35 @@ function parseBookId(req) {
   return bookId;
 }
 
-// src/routes/health.routes.ts
+// src/routes/cover.routes.ts
 var import_express3 = __toESM(require_express2());
-var import_http_status_codes2 = __toESM(require_cjs());
 var router3 = (0, import_express3.Router)();
-router3.get("/is-alive", (req, res) => {
+var CACHE_CONTROL = "public, max-age=31536000, immutable";
+router3.get(
+  "/:coverId",
+  asyncHandler(async (req, res) => {
+    const cover = await getHiResCover(parseCoverId(req));
+    res.type("webp").set("Cache-Control", CACHE_CONTROL).send(cover);
+  })
+);
+function parseCoverId(req) {
+  const coverId = req.params["coverId"];
+  if (typeof coverId !== "string" || !COVER_ID_PATTERN.test(coverId)) {
+    throw new ValidationError("coverId must be an Open Library cover id, e.g. 14653856");
+  }
+  return Number(coverId);
+}
+
+// src/routes/health.routes.ts
+var import_express4 = __toESM(require_express2());
+var import_http_status_codes2 = __toESM(require_cjs());
+var router4 = (0, import_express4.Router)();
+router4.get("/is-alive", (req, res) => {
   res.status(import_http_status_codes2.StatusCodes.OK).send("I'm alive!");
 });
 
 // src/routes/locale.routes.ts
-var import_express4 = __toESM(require_express2());
+var import_express5 = __toESM(require_express2());
 var import_http_status_codes3 = __toESM(require_cjs());
 
 // src/clients/ip-api/ip-api.client.ts
@@ -109281,8 +109657,8 @@ async function detectLocale(ip) {
 }
 
 // src/routes/locale.routes.ts
-var router4 = (0, import_express4.Router)();
-router4.get(
+var router5 = (0, import_express5.Router)();
+router5.get(
   "/",
   asyncHandler(async (req, res) => {
     const ip = MOCK_CLIENT_IP ?? req.ip;
@@ -109295,9 +109671,9 @@ router4.get(
 );
 
 // src/routes/search.routes.ts
-var import_express5 = __toESM(require_express2());
-var router5 = (0, import_express5.Router)();
-router5.get(
+var import_express6 = __toESM(require_express2());
+var router6 = (0, import_express6.Router)();
+router6.get(
   "/author",
   asyncHandler(async (req, res) => {
     res.json(
@@ -109308,7 +109684,7 @@ router5.get(
     );
   })
 );
-router5.get(
+router6.get(
   "/subject",
   asyncHandler(async (req, res) => {
     res.json(
@@ -111622,19 +111998,21 @@ import_dotenv.default.config({
 init();
 init2();
 init3();
+init4();
 console.log(banner(`v.${VERSION3} (build ${BUILD})`));
 console.log(`--> ${ENV.toUpperCase()}`);
-var app = (0, import_express6.default)();
+var app = (0, import_express7.default)();
 if (ENV === "prod") {
   app.enable("trust proxy");
 }
-app.use(import_express6.default.json());
+app.use(import_express7.default.json());
 app.use(cors());
-app.use("/locale", router4);
+app.use("/locale", router5);
 app.use("/book", router2);
-app.use("/search", router5);
+app.use("/cover", router3);
+app.use("/search", router6);
 app.use("/ai-search", router);
-app.use("/utils", router3);
+app.use("/utils", router4);
 app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`--> Server is running on port ${PORT}`);

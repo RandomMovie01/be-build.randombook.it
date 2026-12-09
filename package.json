@@ -7,5 +7,8 @@
   },
   "scripts": {
     "start": "NODE_ENV=prod node server.js"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }
