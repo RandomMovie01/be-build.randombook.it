@@ -17723,14 +17723,14 @@ var require_parseurl = __commonJS({
       }
       var pathname = str2;
       var query = null;
-      var search2 = null;
+      var search3 = null;
       for (var i = 1; i < str2.length; i++) {
         switch (str2.charCodeAt(i)) {
           case 63:
-            if (search2 === null) {
+            if (search3 === null) {
               pathname = str2.substring(0, i);
               query = str2.substring(i + 1);
-              search2 = str2.substring(i);
+              search3 = str2.substring(i);
             }
             break;
           case 9:
@@ -17754,9 +17754,9 @@ var require_parseurl = __commonJS({
       url4.path = str2;
       url4.href = str2;
       url4.pathname = pathname;
-      if (search2 !== null) {
+      if (search3 !== null) {
         url4.query = query;
-        url4.search = search2;
+        url4.search = search3;
       }
       return url4;
     }
@@ -76627,10 +76627,10 @@ var init_vectorstores2 = __esm({
         return filteredMemoryVectors.map((vector, index2) => ({
           similarity: this.similarity(query, vector.embedding),
           index: index2
-        })).sort((a, b) => a.similarity > b.similarity ? -1 : 0).slice(0, k).map((search2) => [new Document({
-          metadata: filteredMemoryVectors[search2.index].metadata,
-          pageContent: filteredMemoryVectors[search2.index].content
-        }), search2.similarity]);
+        })).sort((a, b) => a.similarity > b.similarity ? -1 : 0).slice(0, k).map((search3) => [new Document({
+          metadata: filteredMemoryVectors[search3.index].metadata,
+          pageContent: filteredMemoryVectors[search3.index].content
+        }), search3.similarity]);
       }
       /**
       * Static method to create a `FakeVectorStore` instance from an array of
@@ -93626,8 +93626,8 @@ var AXIOS_DEBUG;
 var AI_PROMPT_TEMPLATE_PATH;
 function init() {
   OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  VERSION3 = "0.1.5";
-  BUILD = "6";
+  VERSION3 = "0.1.6";
+  BUILD = "7";
   CORS_ORIGIN = process.env.CORS_ORIGIN;
   IP_API_URL = process.env.IP_API_URL;
   MOCK_CLIENT_IP = process.env.MOCK_CLIENT_IP || void 0;
@@ -108224,6 +108224,17 @@ init_stores();
 init_documents();
 init_testing();
 
+// src/errors/service-unavailable.error.ts
+var ServiceUnavailableError = class _ServiceUnavailableError extends Error {
+  static {
+    this.NAME = "ServiceUnavailableError";
+  }
+  constructor(message) {
+    super(message);
+    this.name = _ServiceUnavailableError.NAME;
+  }
+};
+
 // src/clients/open-library/models/open-library-record.model.ts
 var OpenLibraryRecord = class {
   constructor(obj) {
@@ -108352,14 +108363,16 @@ var SearchWorksResponse = class {
 var API_URL = "https://openlibrary.org";
 var COVERS_URL = "https://covers.openlibrary.org";
 var TIMEOUT_MS = 15e3;
+var SEARCH_GIVE_UP_MS = 9e3;
+var SEARCH_ATTEMPTS = 2;
 var COVER_TIMEOUT_MS = 2e4;
 var MAX_COVER_BYTES = 20 * 1024 * 1024;
 async function searchWorks(params) {
-  return new SearchWorksResponse(await get("/search.json", params.toOpenLibraryParams()));
+  return new SearchWorksResponse(await search("/search.json", params.toOpenLibraryParams()));
 }
 async function searchAuthors(query, limit2, offset) {
   return new SearchAuthorsResponse(
-    await get("/search/authors.json", {
+    await search("/search/authors.json", {
       q: query,
       limit: limit2,
       offset,
@@ -108370,7 +108383,7 @@ async function searchAuthors(query, limit2, offset) {
 }
 async function searchSubjects(query, limit2, offset) {
   return new SearchSubjectsResponse(
-    await get("/search/subjects.json", { q: query, limit: limit2, offset })
+    await search("/search/subjects.json", { q: query, limit: limit2, offset })
   );
 }
 async function getWork(workId) {
@@ -108393,6 +108406,22 @@ async function getCover(coverId) {
     }
   );
   return response.status === 404 ? void 0 : Buffer.from(response.data);
+}
+async function search(path4, params) {
+  for (let attempt = 1; attempt <= SEARCH_ATTEMPTS; attempt++) {
+    const startedAt = Date.now();
+    const response = await axios_default.get(`${API_URL}${path4}`, {
+      params,
+      timeout: TIMEOUT_MS,
+      headers: { "User-Agent": getUserAgent(), Accept: "application/json" },
+      validateStatus: (status) => status >= 200 && status < 300 || status === 503
+    });
+    const gaveUp = response.status === 503 || response.data?.numFound === 0 && Date.now() - startedAt >= SEARCH_GIVE_UP_MS;
+    if (!gaveUp) {
+      return response.data;
+    }
+  }
+  throw new ServiceUnavailableError(`Open Library gave up on ${path4} ${SEARCH_ATTEMPTS} times`);
 }
 async function get(path4, params = {}) {
   const response = await axios_default.get(`${API_URL}${path4}`, {
@@ -108740,7 +108769,7 @@ searchToolInputSchema.describe("A text search with pagination support.");
 
 // src/ai/agent.tools.ts
 var searchAuthorTool = tool$1(
-  (input) => search("Author", searchAuthors2, input),
+  (input) => search2("Author", searchAuthors2, input),
   {
     name: "search_author",
     description: "Search book authors by name: returns their ids and names, most prolific first.",
@@ -108748,14 +108777,14 @@ var searchAuthorTool = tool$1(
   }
 );
 var searchSubjectTool = tool$1(
-  (input) => search("Subject", searchSubjects2, input),
+  (input) => search2("Subject", searchSubjects2, input),
   {
     name: "search_subject",
     description: "Search book subjects (English only): returns their ids and names, most used first.",
     schema: searchToolInputSchema
   }
 );
-async function search(label, searchFn, input) {
+async function search2(label, searchFn, input) {
   try {
     debug(`${label} request`, input);
     const response = await searchFn(input.query, input.page);
@@ -108924,6 +108953,11 @@ function errorHandler(err, req, res, next) {
     }
     case NotFoundError2.NAME: {
       res.status(import_http_status_codes.StatusCodes.NOT_FOUND).send(err.message);
+      break;
+    }
+    case ServiceUnavailableError.NAME: {
+      console.warn(err.message);
+      res.status(import_http_status_codes.StatusCodes.SERVICE_UNAVAILABLE).send();
       break;
     }
     default: {
